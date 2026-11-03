@@ -1,0 +1,24 @@
+{application, lora_mesh_web,
+ [{description, "Yaws + htmx dashboard for lora_mesh (an MQTT client)"},
+  {vsn, "0.1.0"},
+  {registered,
+   [lora_mesh_web_sup,
+    lora_mesh_web_state]},
+  {mod, {lora_mesh_web_app, []}},
+  %% Talks to lora_mesh ONLY through MQTT, so it can run in its own VM,
+  %% on another machine, or be replaced by any other MQTT client.
+  %% yaws is started by yaws:start_embedded/4 in lora_mesh_web_app.
+  {applications,
+   [kernel,
+    stdlib,
+    lora_mesh_mqtt]},
+  {env,
+   [{port, 8080},
+    {mqtt,
+     #{host => "127.0.0.1",
+       port => 1883,
+       client_id => "lora_mesh_web"}},
+    {topic_prefix, "mesh"},
+    %% how many feed entries to keep
+    {feed_size, 80}]},
+  {licenses, ["GPL-3.0-or-later"]}]}.

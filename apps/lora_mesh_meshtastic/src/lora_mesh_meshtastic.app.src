@@ -1,0 +1,16 @@
+{application, lora_mesh_meshtastic,
+ [{description, "lora_mesh bridge for Meshtastic boards (TCP API)"},
+  {vsn, "0.1.0"},
+  {registered, [lora_mesh_meshtastic_sup]},
+  {mod, {lora_mesh_meshtastic_app, []}},
+  {applications,
+   [kernel,
+    stdlib,
+    lora_mesh_core]},
+  {env,
+   [%% {Name, Host, Port}: one bridge (lora_mesh_node) per board.
+    %% Real Heltec V4 with Wi-Fi: Meshtastic TCP API is port 4403.
+    {gateways,
+     [{home, "127.0.0.1", 4403},
+      {hill, "127.0.0.1", 4404}]}]},
+  {licenses, ["GPL-3.0-or-later"]}]}.

@@ -1,0 +1,27 @@
+{application, lora_mesh_demo,
+ [{description, "Simulated Heltec boards and radio traffic for lora_mesh"},
+  {vsn, "0.1.0"},
+  {registered,
+   [lora_mesh_demo_sup,
+    lora_mesh_demo_meshtastic,
+    lora_mesh_demo_meshcore]},
+  {mod, {lora_mesh_demo_app, []}},
+  {applications,
+   [kernel,
+    stdlib]},
+  %% Uses only the codec modules of lora_mesh_meshtastic and
+  %% lora_mesh_meshcore (for framing); those apps need not be running,
+  %% so the fake boards can also run alone, e.g. on another machine.
+  {env,
+   [%% Fake Meshtastic boards: {Name, TcpPort, NodeNum, LongName, ShortName}
+    {meshtastic_boards,
+     [{home, 4403, 16#da7a0001, <<"Home Gateway">>, <<"HOME">>},
+      {hill, 4404, 16#da7a0002, <<"Hill Gateway">>, <<"HILL">>}]},
+    %% Fake MeshCore companion radios: {Name, TcpPort, PublicKeyHex, Name}
+    {meshcore_boards,
+     [{roof, 5000,
+       <<"f00dcafe0001aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa">>,
+       <<"Roof Companion">>}]},
+    %% random pause between "on air" events, ms
+    {interval_ms, {2500, 6000}}]},
+  {licenses, ["GPL-3.0-or-later"]}]}.

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>lora_mesh Board</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/style.css">
+  <!-- htmx is vendored: works offline, no CDN -->
+  <script src="js/htmx.min.js"></script>
+</head>
+<body>
+
+  <!--
+    DESIGN NOTE (Pinegrow / any visual editor):
+    Redesign freely.  Keep the elements with an id="..." and hx-*
+    attributes: those are the slots Erlang (lora_mesh_web_frag) fills.
+    Placeholder content inside a slot is replaced on first load.
+  -->
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo"></span>
+      lora_mesh
+      <span class="sub">Meshtastic + MeshCore</span>
+    </div>
+    <!-- SLOT: stats, every 2s -->
+    <div id="stats"
+         class="stats"
+         hx-get="/frag/stats"
+         hx-trigger="load, every 2s">
+      <span class="pill">connecting…</span>
+    </div>
+  </header>
+
+  <main class="grid">
+
+    <!-- SLOT: gateways (bridges) -->
+    <section class="card">
+      <h2>Gateways</h2>
+      <div id="gateways"
+           class="gateways"
+           hx-get="/frag/gateways"
+           hx-trigger="load, every 2s">
+        <div class="gw up"><span class="dot"></span><b>home</b>
+          <span class="net mt">Meshtastic</span></div>
+      </div>
+    </section>
+
+    <!-- SLOT: send form -> POST /frag/send -> mesh/tx -->
+    <section class="card">
+      <h2>Send</h2>
+      <form class="send"
+            hx-post="/frag/send"
+            hx-target="#send-status"
+            hx-on::after-request="if(event.detail.successful) this.text.value=''">
+        <label>Network
+          <select name="net"
+                  id="net"
+                  hx-get="/frag/to"
+                  hx-target="#to"
+                  hx-trigger="change">
+            <option value="meshtastic">Meshtastic</option>
+            <option value="meshcore">MeshCore</option>
+          </select>
+        </label>
+        <label>To
+          <!-- SLOT: options depend on the network above -->
+          <select name="to"
+                  id="to"
+                  hx-get="/frag/to?net=meshtastic"
+                  hx-trigger="load">
+            <option value="^all">everyone</option>
+          </select>
+        </label>
+        <label>Via
+          <select name="via">
+            <option value="">any gateway</option>
+            <option value="home">home</option>
+            <option value="hill">hill</option>
+            <option value="roof">roof</option>
+          </select>
+        </label>
+        <label class="full">Message
+          <input name="text"
+                 maxlength="200"
+                 placeholder="try: ping"
+                 autocomplete="off">
+        </label>
+        <div class="full row">
+          <button class="btn primary">Send</button>
+          <span id="send-status" class="muted small"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- SLOT: node table -->
+    <section class="card wide">
+      <h2>Nodes</h2>
+      <div class="scroll">
+        <table class="data">
+          <thead>
+            <tr>
+              <th>Net</th>
+              <th>Node</th>
+              <th>Battery</th>
+              <th>Position</th>
+              <th>Last heard</th>
+              <th>Heard by</th>
+              <th class="num">Pkts</th>
+            </tr>
+          </thead>
+          <tbody id="nodes"
+                 hx-get="/frag/nodes"
+                 hx-trigger="load, every 2s">
+            <tr><td colspan="7" class="muted">loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SLOT: live feed of mesh/rx, mesh/tx, mesh/tx/result -->
+    <section class="card wide">
+      <div class="cardhead">
+        <h2>Live feed</h2>
+        <label class="small muted toggle">
+          <input type="checkbox"
+                 name="all"
+                 id="feed-all">
+          show battery / position / names
+        </label>
+      </div>
+      <ul id="feed"
+          class="feed"
+          hx-get="/frag/feed"
+          hx-include="#feed-all"
+          hx-trigger="load, every 2s, change from:#feed-all">
+        <li class="muted">loading…</li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    Everything on this page arrives over MQTT (mesh/#) &middot;
+    Yaws + htmx &middot; no JavaScript written by hand
+  </footer>
+
+</body>
+</html>

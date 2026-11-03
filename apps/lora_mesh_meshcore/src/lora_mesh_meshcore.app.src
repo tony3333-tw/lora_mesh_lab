@@ -1,0 +1,16 @@
+{application, lora_mesh_meshcore,
+ [{description, "lora_mesh bridge for MeshCore companion radios"},
+  {vsn, "0.1.0"},
+  {registered, [lora_mesh_meshcore_sup]},
+  {mod, {lora_mesh_meshcore_app, []}},
+  {applications,
+   [kernel,
+    stdlib,
+    lora_mesh_core]},
+  {env,
+   [%% {Name, Host, Port}: one bridge per companion radio
+    {gateways,
+     [{roof, "127.0.0.1", 5000}]},
+    %% ask the radio for its own battery this often
+    {battery_poll_ms, 30000}]},
+  {licenses, ["GPL-3.0-or-later"]}]}.
